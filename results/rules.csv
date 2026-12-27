@@ -1,0 +1,13 @@
+period,rule,approved,approval_rate,default_rate,defaults_avoided,net_return,change_in_net_return,yearly_return
+2007-2010 (rule built),Approve all,18065,100.0,13.14,0,18354230.0,0.0,6.77
+2007-2010 (rule built),Decline 3+ flags,17727,98.1,12.78,108,18461006.0,106776.0,6.93
+2007-2010 (rule built),Decline 2+ flags,15860,87.8,11.59,535,17416636.0,-937594.0,7.29
+2007-2010 (rule built),Decline 1+ flags,9743,53.9,9.4,1457,11201870.0,-7152360.0,7.69
+2007-2010 (rule built),Decline grades E-G,16499,91.3,12.06,384,15580894.0,-2773336.0,6.63
+2007-2010 (rule built),Decline grades D-G,13970,77.3,10.77,869,12294410.0,-6059820.0,6.41
+2011 (rule checked),Approve all,21721,100.0,15.18,0,31790916.0,0.0,7.29
+2011 (rule checked),Decline 3+ flags,21407,98.6,14.92,104,31909430.0,118514.0,7.43
+2011 (rule checked),Decline 2+ flags,19360,89.1,14.01,585,29804352.0,-1986564.0,7.72
+2011 (rule checked),Decline 1+ flags,11986,55.2,11.54,1914,18620097.0,-13170819.0,8.0
+2011 (rule checked),Decline grades E-G,19057,87.7,13.29,765,23315322.0,-8475594.0,6.83
+2011 (rule checked),Decline grades D-G,16261,74.9,11.6,1410,18121410.0,-13669506.0,6.59

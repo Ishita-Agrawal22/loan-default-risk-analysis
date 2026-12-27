@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loan default risk desk</title>
+<style>
+:root{color-scheme:light;--page:#eaf0ee;--panel:#fff;--rail:#0f2e2a;--rail-ink:#d5e5e1;--ink:#14211f;--soft-ink:#586864;--line:#dbe4e1;--axis:#afbfba;--main:#008c7a;--loss:#d9542b;--alt:#5b62d6;--wash:#e0f1ee;--mute:#c3cfcb;--on:#fff;
+--s1:#e3f1ee;--s2:#b4dcd5;--s3:#7cc4b9;--s4:#45a598;--s5:#0d8a7d;--s6:#07584f}
+[data-theme=dark]{color-scheme:dark;--page:#0d1513;--panel:#16211f;--rail:#091110;--rail-ink:#c4d6d1;--ink:#e9f1ef;--soft-ink:#9db0ab;--line:#2a3936;--axis:#475955;--main:#1fa394;--loss:#e2673f;--alt:#8088ee;--wash:#1a3530;--mute:#43534f;--on:#0b1210;
+--s1:#1c2f2b;--s2:#1c4a43;--s3:#1f6b61;--s4:#259083;--s5:#4fb8aa;--s6:#a5e0d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}h3{font-size:16px}
+.rail{background:var(--rail);color:var(--rail-ink);padding:22px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.rail h1{font-size:18px;line-height:1.25;color:#fff;padding:0 10px}
+.rail nav{display:grid;gap:2px}.rail nav button{text-align:left;border:0;background:none;padding:9px 10px;border-radius:6px}
+.rail nav button:not([aria-selected=true]):hover{background:#ffffff14}.rail nav [aria-selected=true]{background:#fff;color:#0f2e2a;font-weight:600}
+.rail .tools{margin-top:auto;display:grid;gap:8px;padding:0 10px;font-size:13px}.rail .tools button{border:1px solid #ffffff40;background:none;border-radius:6px;padding:6px 10px;text-align:left}
+.rail label{display:flex;gap:8px;align-items:center}
+.body{padding:20px 28px 40px;max-width:1240px;width:100%}
+.top{display:flex;gap:18px;align-items:end;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--axis);margin-bottom:22px}
+.top .count{margin-left:auto;color:var(--soft-ink);font-size:14px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--soft-ink)}
+.field select,.field input{height:36px;border:1px solid var(--axis);border-radius:6px;background:var(--panel);padding:0 9px;color:var(--ink);font-size:15px;width:100%}
+.seg{display:inline-flex;gap:2px;background:var(--line);padding:3px;border-radius:7px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:5px;padding:4px 11px;color:var(--ink)}.seg [aria-pressed=true]{background:var(--panel);font-weight:600;box-shadow:0 1px 2px #0003}
+.lead{color:var(--soft-ink);max-width:68ch;margin:6px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.p{background:var(--panel);border-radius:10px;padding:18px;min-width:0}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.sub{color:var(--soft-ink);font-size:14px;margin:2px 0 12px}
+.hero{font-size:52px;font-weight:650;line-height:1.05;letter-spacing:-.02em}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}.stats div{font-size:14px;color:var(--soft-ink)}.stats b{display:block;font-size:22px;color:var(--ink);font-weight:650}
+.waffle{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;max-width:460px}.waffle i{aspect-ratio:1;border-radius:50%;background:var(--main)}.waffle i.x{background:var(--loss)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft-ink);margin-top:10px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.jump{display:grid;gap:0}.jump button{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:baseline;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:13px 4px}.jump button:hover{background:var(--wash)}.jump b{font-size:22px;font-weight:650}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.pills button{border:1px solid var(--axis);background:var(--panel);border-radius:20px;padding:4px 13px}.pills [aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on)}
+svg{display:block;overflow:visible}svg text{fill:var(--soft-ink);font-size:12.5px}svg .v{fill:var(--ink);font-weight:600}svg .row{cursor:pointer}svg .row:hover .hit,svg .row[aria-pressed=true] .hit{fill:var(--wash)}
+.tb{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th{color:var(--soft-ink);font-weight:600}th:first-child,td:first-child{text-align:left;white-space:normal}
+.heat td{padding:0;border:2px solid var(--panel)}.heat td span{display:block;padding:9px 8px;border-radius:4px;text-align:center}.heat th{border:0}
+.flag{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.flag small{color:var(--soft-ink)}
+.flag input,.rail input[type=checkbox]{appearance:none;width:34px;height:20px;border-radius:20px;background:var(--axis);position:relative;margin:0;cursor:pointer;flex:none}.flag input:after,.rail input[type=checkbox]:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}.flag input:checked,.rail input:checked{background:var(--main)}.flag input:checked:after,.rail input:checked:after{left:17px}
+.ctl{display:grid;gap:6px;margin-top:16px}.ctl>span{display:flex;justify-content:space-between;gap:8px}input[type=range]{width:100%;accent-color:var(--main)}
+.verdict{border-radius:8px;padding:14px 16px;background:var(--wash);margin-bottom:16px;font-size:18px;font-weight:600}.verdict.no{background:var(--loss);color:#fff}.verdict p{font-size:14px;font-weight:400;margin-top:3px}[data-theme=dark] .verdict.no{color:#0b1210}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.light{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--soft-ink)}.light i{width:22px;height:22px;border-radius:50%;border:2px solid var(--axis);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}.light.on{color:var(--ink);font-weight:600}.light.on i{background:var(--loss);border-color:var(--loss);color:#fff}
+.band{display:flex;gap:2px;height:28px}.band span{border-radius:4px;color:#fff;font-size:13px;padding:4px 8px;white-space:nowrap}
+dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--soft-ink);max-width:70ch}ul{margin:8px 0 0;padding-left:20px}li{margin:6px 0;max-width:72ch}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);padding:8px 11px;border-radius:6px;font-size:13px;white-space:pre-line;opacity:0;z-index:9;max-width:280px}
+footer{color:var(--soft-ink);font-size:13px;margin-top:24px}
+body:not(.tables) .tb.alt{display:none}
+@media(max-width:960px){body{display:block}.rail{position:static;height:auto;padding:14px;gap:12px}.rail nav{display:flex;overflow-x:auto}.rail nav button{white-space:nowrap}.rail .tools{margin:0;display:flex;flex-wrap:wrap;align-items:center}.body{padding:16px}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.hero{font-size:42px}}
+@media(max-width:520px){.form{grid-template-columns:1fr}.jump button{grid-template-columns:84px 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.rail,.top{display:none}body{display:block}}
+</style>
+</head>
+<body>
+<aside class="rail">
+  <h1>Loan default risk desk</h1>
+  <nav role="tablist" id="nav" aria-label="Sections"></nav>
+  <div class="tools">
+    <label><input type="checkbox" id="tables"> Show tables</label>
+    <button id="theme">Dark mode</button>
+    <button id="reset">Reset</button>
+  </div>
+</aside>
+<div class="body">
+  <div class="top" id="top"></div>
+  <main id="main" role="tabpanel"></main>
+  <footer>LendingClub loans issued June 2007 to December 2011, all finished. US dollars. Personal portfolio project, not lending advice.</footer>
+</div>
+<div id="tip" role="status"></div>
+<script>
+const DATA = /*DATA*/;
+
+// ---------- data ----------
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+const TYPES = {u8: Uint8Array, u16: Uint16Array, u32: Uint32Array, f32: Float32Array, f64: Float64Array};
+const col = Object.fromEntries(Object.entries(DATA.columns).map(([k, [t, s]]) => [k, new TYPES[t](bytes(s))]));
+const N = col.bad.length, GRADES = [...'ABCDEFG'];
+const income = i => col.income[i], payShare = i => col.payment[i] / 100 * 12 / col.income[i];
+const year = i => 2007 + (col.quarter[i] >> 2);
+
+// Same six flags as analysis.sql. `test` takes a loan-like object so one borrower can be checked too.
+const FLAGS = [
+  ['Small business loan', 'purpose is small business', b => b.purpose === 'small_business'],
+  ['Many recent credit checks', '3 or more in the last 6 months', b => b.inquiries >= 3],
+  ['Heavy payment', 'over 12% of income goes to this loan', b => b.payment * 12 > 0.12 * b.income],
+  ['Low income', '$30,000 a year or less', b => b.income <= 30000],
+  ['Public record', 'bankruptcy, tax lien or judgment on file', b => b.records > 0],
+  ['Cards nearly full', 'over 80% of card limits used', b => b.util > 80],
+];
+const borrower = i => ({purpose: DATA.purposes[col.purpose[i]], inquiries: col.inquiries[i], payment: col.payment[i] / 100,
+  income: col.income[i], records: col.records[i], util: col.util[i] / 10});
+const flagBits = new Uint8Array(N);
+for (let i = 0; i < N; i++) { const b = borrower(i); FLAGS.forEach((f, k) => { if (f[2](b)) flagBits[i] |= 1 << k; }); }
+const countBits = v => { let n = 0; for (; v; v >>= 1) n += v & 1; return n; };
+const net = i => col.principal[i] + col.interest[i] + col.other[i] - col.amount[i];
+
+function total(ids) {
+  const t = {n: ids.length, bad: 0, lent: 0, net: 0, dy: 0, principal: 0, interest: 0, other: 0};
+  for (const i of ids) { t.bad += col.bad[i]; t.lent += col.amount[i]; t.net += net(i); t.dy += col.dollarYears[i];
+    t.principal += col.principal[i]; t.interest += col.interest[i]; t.other += col.other[i]; }
+  t.rate = t.bad / t.n; t.per100 = 100 * t.net / t.lent; t.yearly = t.net / t.dy;
+  return t;
+}
+const ALL = [...Array(N).keys()];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const pct = (v, d = 1) => isFinite(v) ? (100 * v).toFixed(d) + '%' : 'n/a';
+const num = v => Math.round(v).toLocaleString('en-US');
+const usd = v => { const a = Math.abs(v), s = v < 0 ? '-$' : '$'; return a >= 999500 ? s + (a / 1e6).toFixed(1).replace('.0', '') + 'M' : a >= 1e4 ? s + Math.round(a / 1e3) + 'K' : s + num(a); };
+const cents = v => (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2);
+const signed = v => (v > 0 ? '+' : '') + usd(v);
+const nice = p => p.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-set="${key}" data-v="${v}" aria-pressed="${String(S[key]) === String(v)}">${l}</button>`).join('')}</div>`;
+const table = (head, rows, cls = 'alt') => `<div class="tb ${cls}"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const panel = (span, title, sub, body) => `<section class="p s${span}"><h3>${title}</h3><p class="sub">${sub}</p>${body}</section>`;
+const tip = t => `data-tip="${t}" tabindex="0"`;
+const ticks = (lo, hi, n = 5) => { const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 5, 10].map(x => x * p).find(x => x >= raw); const o = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) o.push(+v.toFixed(10)); return o; };
+const wilson = (k, n) => { const z = 1.96, p = k / n, d = 1 + z * z / n, m = (p + z * z / 2 / n) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / d; return [m - h, m + h]; };
+const waffle = rate => { const x = Math.round(100 * rate); return `<div class="waffle" role="img" aria-label="${x} of 100 borrowers defaulted">${[...Array(100)].map((_, i) => `<i class="${i < x ? 'x' : ''}"></i>`).join('')}</div><div class="key"><span><i style="background:var(--loss)"></i>${x} defaulted</span><span><i style="background:var(--main)"></i>${100 - x} paid in full</span></div>`; };
+
+// ---------- state ----------
+const START = {tab: 'Summary', years: 'all', term: 'all', dim: 'purpose', measure: 'rate', pick: -1,
+  on: 63, limit: 3, top: 6, cost: 0,
+  amount: 12000, months: 36, rate: 13.5, income: 48000, purpose: 'debt_consolidation', inquiries: 1, records: 0, util: 55};
+let S = {...START};
+const YEARS = {all: () => true, built: i => year(i) <= 2010, tested: i => year(i) === 2011};
+const inTerm = i => S.term === 'all' || (S.term === '60') === !!col.long[i];
+const scope = (years = S.years) => ALL.filter(i => YEARS[years](i) && inTerm(i));
+const TABS = {Summary: summary, 'Who defaults': who, 'What it costs': cost, 'Approval rule lab': lab, 'Check a borrower': check, 'Method and checks': method};
+
+// ---------- Summary ----------
+function summary(ids) {
+  const t = total(ids), q = Array.from({length: 20}, () => []);
+  ids.forEach(i => q[col.quarter[i]].push(i));
+  const quarters = q.map((g, k) => ({k, g, t: total(g)})).filter(x => x.g.length);
+  const label = k => `Q${k % 4 + 1} ${2007 + (k >> 2)}`;
+  const risky = total(ids.filter(i => GRADES[col.grade[i]] >= 'E')), three = total(ids.filter(i => countBits(flagBits[i]) >= 3)), sb = total(ids.filter(i => DATA.purposes[col.purpose[i]] === 'small_business'));
+  draw.bridge = (el, w) => bridge(el, w, [['Interest', t.interest], ['Fees and recoveries', t.other], ['Principal lost', t.principal - t.lent], ['Net return', t.net]]);
+  draw.volume = (el, w) => columns(el, w, quarters.map(x => ({x: label(x.k), v: x.t.lent, tip: `${label(x.k)}\n${usd(x.t.lent)} lent, ${num(x.t.n)} loans`})), usd, 'var(--mute)');
+  draw.vintage = (el, w) => columns(el, w, quarters.map(x => ({x: label(x.k), v: x.t.rate, tip: `${label(x.k)}\n${pct(x.t.rate)} defaulted, ${num(x.t.bad)} of ${num(x.t.n)}`})), v => pct(v, 0), 'var(--loss)');
+  return `<h2>One borrower in ${Math.round(1 / t.rate)} defaulted, and the book still made money</h2>
+  <p class="lead">Every loan here has finished, so each one either paid in full or was charged off. Nothing is a forecast.</p>
+  <div class="grid">
+  <section class="p s7"><h3>Net return after all losses</h3><div class="hero" style="margin-top:8px">${usd(t.net)}</div><p class="sub" style="margin-top:6px">on ${usd(t.lent)} lent, ${pct(t.yearly)} a year on money while it was out</p><div data-chart="bridge"></div></section>
+  ${panel(5, 'Out of 100 borrowers', `${num(t.bad)} of ${num(t.n)} loans were charged off`, waffle(t.rate) + `<div class="stats"><div><b>${usd(t.lent / t.n)}</b>average loan</div><div><b>${usd(t.lent - t.principal)}</b>principal not repaid</div></div>`)}
+  <section class="p s12"><h3>Three things to know</h3><div class="jump" style="margin-top:10px">
+  <button data-go="Who defaults" data-dim="grade"><b>${pct(risky.yearly)}</b><span>is what grades E to G returned a year, against ${pct(t.yearly)} overall. They defaulted ${pct(risky.rate)} of the time, ${risky.yearly >= t.yearly ? 'but their interest rates covered it' : 'and their interest rates did not cover it'}.</span></button>
+  <button data-go="Who defaults" data-dim="purpose"><b>${pct(sb.yearly)}</b><span>is what small business loans returned a year. ${pct(sb.rate)} defaulted, ${sb.yearly >= t.yearly ? 'but their interest rates covered it' : 'and their interest rates did not make up for it'}.</span></button>
+  <button data-go="Approval rule lab"><b>${pct(three.yearly)}</b><span>is what loans with three or more warning flags returned a year. There are ${num(three.n)} of them, and ${pct(three.rate)} defaulted.</span></button></div></section>
+  ${panel(6, 'Money lent by quarter', 'Issue date of the loan', '<div data-chart="volume"></div>')}
+  ${panel(6, 'Default rate by quarter', 'Share of the loans issued in that quarter that were later charged off', `<div data-chart="vintage"></div>`)}
+  <div class="s12">${table(['Quarter', 'Loans', 'Lent', 'Default rate', 'Net return'], quarters.map(x => [label(x.k), num(x.t.n), usd(x.t.lent), pct(x.t.rate), usd(x.t.net)]))}</div></div>`;
+}
+
+// ---------- Who defaults ----------
+const bands = (edges, names, f) => ({names, of: i => { const v = f(i); let k = 0; while (k < edges.length && v > edges[k]) k++; return k; }});
+const DIMS = {
+  purpose: ['Purpose', {names: DATA.purposes.map(nice), of: i => col.purpose[i]}],
+  grade: ['Grade', {names: GRADES.map(g => 'Grade ' + g), of: i => col.grade[i]}],
+  income: ['Income', bands([30000, 45000, 60000, 80000, 120000], ['$30K or less', '$30K to $45K', '$45K to $60K', '$60K to $80K', '$80K to $120K', 'Over $120K'], income)],
+  share: ['Payment share', bands([.03, .05, .08, .12, .16], ['3% of income or less', '3% to 5%', '5% to 8%', '8% to 12%', '12% to 16%', 'Over 16%'], payShare)],
+  inquiries: ['Credit checks', bands([0, 1, 2, 3], ['None in 6 months', '1', '2', '3', '4 or more'], i => col.inquiries[i])],
+  util: ['Card use', bands([200, 400, 600, 800], ['20% or less', '20% to 40%', '40% to 60%', '60% to 80%', 'Over 80%'], i => col.util[i])],
+  dti: ['Other debt', bands([500, 1000, 1500, 2000], ['5% of income or less', '5% to 10%', '10% to 15%', '15% to 20%', 'Over 20%'], i => col.dti[i])],
+  home: ['Home', {names: DATA.homes.map(nice), of: i => col.home[i]}],
+};
+function groups(ids) {
+  const d = DIMS[S.dim][1], g = d.names.map(() => []);
+  ids.forEach(i => g[d.of(i)].push(i));
+  const out = g.map((x, k) => ({k, name: d.names[k], ids: x, t: total(x)})).filter(x => x.t.n >= 30);
+  return S.dim === 'purpose' || S.dim === 'home' ? out.sort((a, b) => b.t.rate - a.t.rate) : out;
+}
+function who(ids) {
+  const all = total(ids), gs = groups(ids), isRate = S.measure === 'rate', value = t => isRate ? t.rate : t.yearly;
+  const hi = gs.reduce((a, b) => b.t.rate > a.t.rate ? b : a), lo = gs.reduce((a, b) => b.t.rate < a.t.rate ? b : a), p = gs.find(g => g.k === S.pick) || hi;
+  draw.dots = (el, w) => dots(el, w, gs, all, isRate, p.k);
+  draw.trade = (el, w) => trade(el, w, gs, all, p.k);
+  const cells = GRADES.map((g, k) => [0, 1].map(l => total(ids.filter(i => col.grade[i] === k && col.long[i] === l))));
+  const shown = cells.flat().filter(t => t.n >= 30).map(value), mn = Math.min(...shown), mx = Math.max(...shown);
+  const heat = t => { if (t.n < 30) return `<td><span style="color:var(--soft-ink)">${t.n ? 'under 30' : 'none'}</span></td>`; const s = 1 + Math.round((value(t) - mn) / (mx - mn || 1) * 5); return `<td><span ${tip(`${num(t.n)} loans\n${pct(t.rate)} defaulted\n${pct(t.yearly)} a year`)} style="background:var(--s${s});color:${(document.documentElement.dataset.theme === 'dark') === (s >= 4) ? '#0b1210' : s >= 4 ? '#fff' : 'var(--ink)'}">${pct(value(t))}</span></td>`; };
+  return `<h2>${hi.name === lo.name ? DIMS[S.dim][0] : `${DIMS[S.dim][0]}: ${pct(lo.t.rate, 0)} to ${pct(hi.t.rate, 0)} default between the best and worst group`}</h2>
+  <p class="lead">Pick a borrower or loan trait. Click a row to compare that group with everyone else. Groups under 30 loans are left out.</p>
+  <div class="pills" role="group" aria-label="Trait">${Object.entries(DIMS).map(([k, d]) => `<button data-set="dim" data-v="${k}" aria-pressed="${S.dim === k}">${d[0]}</button>`).join('')}</div>
+  <div class="grid"><section class="p s7"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h3>${isRate ? 'Default rate' : 'Yearly return'} by ${DIMS[S.dim][0].toLowerCase()}</h3>${seg('measure', [['rate', 'Default rate'], ['yearly', 'Yearly return']])}</div><div data-chart="dots"></div><p class="sub" style="margin:8px 0 0">${isRate ? 'The thin bar is the 95% range. A wide one means few loans.' : 'Return on money while it was lent, after losses.'}</p>
+  ${table([DIMS[S.dim][0], 'Loans', 'Default rate', 'Yearly return', 'Net return'], gs.map(g => [g.name, num(g.t.n), pct(g.t.rate), pct(g.t.yearly), usd(g.t.net)]))}</section>
+  <section class="p s5"><h3>${p.name}</h3><p class="sub">${num(p.t.n)} loans, ${pct(p.t.n / all.n)} of the book</p>
+  ${table(['', 'This group', 'Everyone else'], (r => [['Default rate', pct(p.t.rate), pct(r.rate)], ['Yearly return', pct(p.t.yearly), pct(r.yearly)], ['Net per $100 lent', cents(p.t.per100), cents(r.per100)], ['Average loan', usd(p.t.lent / p.t.n), usd(r.lent / r.n)], ['Net return', usd(p.t.net), usd(r.net)]])(total(ids.filter(i => DIMS[S.dim][1].of(i) !== p.k))), '')}
+  <h3 style="margin-top:22px">Risk against return</h3><p class="sub">Each dot is a group. Lower right is the trouble spot: many defaults, little return.</p><div data-chart="trade"></div></section>
+  ${panel(12, `${isRate ? 'Default rate' : 'Yearly return'} by grade and loan length`, 'Darker is higher in light mode, lighter is higher in dark mode', `<div class="tb"><table class="heat"><thead><tr><th></th>${GRADES.map(g => `<th style="text-align:center">${g}</th>`).join('')}</tr></thead><tbody>${[0, 1].map(l => `<tr><th>${l ? 60 : 36} months</th>${cells.map(c => heat(c[l])).join('')}</tr>`).join('')}</tbody></table></div>`)}</div>`;
+}
+
+// ---------- What it costs ----------
+function cost(ids) {
+  const bad = ids.filter(i => col.bad[i]), good = ids.filter(i => !col.bad[i]), b = total(bad), g = total(good), lossEach = -b.net / b.n, gainEach = g.net / g.n;
+  const back = b.principal / b.lent, rec = b.other / b.lent, lost = 1 - back - rec;
+  const lines = [0, 1].map(l => { const m = bad.filter(i => col.long[i] === l).map(i => col.months[i]); return {name: `${l ? 60 : 36} month loans`, n: m.length, v: Array.from({length: 61}, (_, k) => m.filter(x => x <= k).length / m.length)}; }).filter(l => l.n);
+  const half = lines.map(l => l.v.findIndex(v => v >= .5)), bins = Array.from({length: 13}, () => 0);
+  bad.forEach(i => bins[Math.min(12, Math.max(0, Math.floor((net(i) / col.amount[i] + 1) * 10)))]++);
+  const binName = k => k === 12 ? 'Gained over 20%' : k >= 10 ? `Gained ${(k - 10) * 10}% to ${(k - 9) * 10}%` : `Lost ${(9 - k) * 10}% to ${(10 - k) * 10}%`, ahead = bad.filter(i => net(i) >= 0).length;
+  draw.curve = (el, w) => curve(el, w, lines);
+  draw.hist = (el, w) => columns(el, w, bins.map((v, k) => ({x: k === 12 ? '+20%+' : (k - 10) * 10 + '%', v, tip: `${binName(k)} of the loan\n${num(v)} defaulted loans`, c: k >= 10 ? 'var(--main)' : 'var(--loss)'})), num);
+  return `<h2>It takes ${(lossEach / gainEach).toFixed(1)} good loans to pay for one bad one</h2>
+  <p class="lead">A default costs ${usd(lossEach)} on average after counting the payments made before it. A loan that is paid in full earns ${usd(gainEach)}.</p>
+  <div class="grid">${panel(12, 'Where $100 of principal went when the borrower defaulted', `${num(b.n)} defaulted loans, ${usd(b.lent)} lent. They also paid $${(100 * b.interest / b.lent).toFixed(0)} of interest per $100 before stopping.`,
+    `<div class="band">${[['Repaid', back, '--main'], ['Recovered later, with fees', rec, '--alt'], ['Lost', lost, '--loss']].map(([n, v, c]) => `<span ${tip(`${n}\n$${(100 * v).toFixed(1)} of every $100`)} style="flex:${v} 0 0;min-width:0;background:var(${c})">${v > .08 ? '$' + (100 * v).toFixed(0) : ''}</span>`).join('')}</div><div class="key"><span><i style="background:var(--main)"></i>Repaid before default</span><span><i style="background:var(--alt)"></i>Recovered later, with late fees ($${(100 * rec).toFixed(1)})</span><span><i style="background:var(--loss)"></i>Lost</span></div>`)}
+  ${panel(7, `Half of the defaulters had stopped paying by month ${half.join(lines.length > 1 ? ' (36 month loans) or ' : '')}${lines.length > 1 ? ' (60 month loans)' : ''}`, 'Share of defaulted loans whose last payment had already been made', `<div data-chart="curve"></div>${table(['Month', ...lines.map(l => l.name)], [6, 12, 18, 24, 36, 48, 60].map(m => [m, ...lines.map(l => pct(l.v[m]))]))}`)}
+  ${panel(5, 'Result of each defaulted loan', `Share of the loan lost or gained. ${num(ahead)} still came out ahead because they had paid enough interest before stopping.`, `<div data-chart="hist"></div>${table(['Result', 'Loans'], bins.map((v, k) => [binName(k), num(v)]))}`)}</div>`;
+}
+
+// ---------- Approval rule lab ----------
+const declined = (i, r) => countBits(flagBits[i] & r.on) >= r.limit || col.grade[i] > r.top;
+function effect(years, r) {
+  const ids = scope(years), all = total(ids), no = total(ids.filter(i => declined(i, r))), yes = total(ids.filter(i => !declined(i, r))), c = S.cost / 100;
+  return {all, no, yes, share: yes.n / all.n, change: -(no.net - c * no.dy) || 0, before: all.net - c * all.dy};
+}
+const PRESETS = [['3+ flags', {on: 63, limit: 3, top: 6}], ['2+ flags', {on: 63, limit: 2, top: 6}], ['Any flag', {on: 63, limit: 1, top: 6}], ['Grades E to G', {on: 63, limit: 9, top: 3}], ['Grades D to G', {on: 63, limit: 9, top: 2}]];
+function lab() {
+  const r = {on: S.on, limit: +S.limit, top: +S.top}, built = effect('built', r), tested = effect('tested', r), now = effect(S.years, r), breakEven = now.no.yearly;
+  draw.rules = (el, w) => rules(el, w, r);
+  const row = (name, f) => [name, f(built), f(tested)];
+  const none = !now.no.n;
+  return `<h2>${none ? 'This rule declines nobody' : `This rule ${now.change >= 0 ? 'adds' : 'costs'} ${usd(Math.abs(now.change))}`}</h2>
+  <p class="lead">${none ? 'Turn on some flags or lower the limit.' : `It declines ${num(now.no.n)} loans (${pct(1 - now.share)}). ${pct(now.no.rate)} of those defaulted, and they returned ${pct(breakEven)} a year. ${breakEven > 0 ? `Declining them only pays if your money costs more than that.` : 'Declining them pays even if your money is free.'}`}</p>
+  <div class="pills" role="group" aria-label="Ready-made rules"><span style="align-self:center;margin-right:4px">Decline:</span>${PRESETS.map(([n, p], k) => `<button data-preset="${k}" aria-pressed="${p.on === r.on && p.limit === r.limit && p.top === r.top}">${n}</button>`).join('')}</div>
+  <div class="grid"><section class="p s5"><h3>Build the rule</h3><p class="sub">Warning flags known on the day of application</p>
+  ${FLAGS.map((f, k) => { const t = total(scope().filter(i => flagBits[i] >> k & 1)); return `<label class="flag"><input type="checkbox" data-bit="${k}" ${S.on >> k & 1 ? 'checked' : ''}><span>${f[0]}<br><small>${f[1]}</small></span><small ${tip(`${num(t.n)} loans have this flag\n${pct(t.yearly)} a year`)}>${pct(t.rate, 0)} default</small></label>`; }).join('')}
+  <div class="ctl"><span>Decline when flags reach</span>${seg('limit', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [9, 'Off']])}</div>
+  <div class="ctl"><span>Worst grade accepted</span>${seg('top', GRADES.map((g, k) => [k, g]))}</div>
+  <div class="ctl"><label for="cost" style="display:flex;justify-content:space-between"><span>Cost of money</span><b id="costv">${S.cost}% a year</b></label><input type="range" id="cost" data-num="cost" min="0" max="12" step="0.5" value="${S.cost}"></div></section>
+  <section class="p s7"><h3>Did it hold up on new loans?</h3><p class="sub">Loans up to 2010 shaped the rule. The 2011 loans are the check.</p>
+  ${table(['', '2007 to 2010', '2011 (check)'], [row('Approved', e => pct(e.share)), row('Default rate before', e => pct(e.all.rate)), row('Default rate after', e => pct(e.yes.rate)), row('Defaults avoided', e => num(e.no.bad)), row('Good borrowers declined', e => num(e.no.n - e.no.bad)), row(S.cost ? 'Net return before, after cost of money' : 'Net return before', e => usd(e.before)), row('Change in net return', e => `<b>${signed(e.change)}</b>`)], '')}
+  <h3 style="margin-top:24px">Every rule on one chart</h3><p class="sub">Change in net return for the loans in view. Rules above the line make money.</p><div data-chart="rules"></div>
+  ${table(['Declined', 'Approved', 'Default rate', 'Change in net return'], [...PRESETS, ['Your rule', r]].map(([n, p]) => { const e = effect(S.years, p); return [n, pct(e.share), pct(e.yes.rate), signed(e.change)]; }))}</section></div>`;
+}
+
+// ---------- Check a borrower ----------
+function check() {
+  const m = S.rate / 1200, payment = S.amount * m / (1 - (1 + m) ** -S.months), b = {...S, payment}, lit = FLAGS.map(f => f[2](b)), n = lit.filter(Boolean).length, k = Math.min(n, 3);
+  const like = total(ALL.filter(i => Math.min(3, countBits(flagBits[i])) === k && col.long[i] === +(S.months > 36))), all = total(ALL);
+  const inp = (key, label, a) => `<label class="field">${label}<input type="number" data-num="${key}" value="${S[key]}" ${a}></label>`;
+  return `<h2>Check one borrower against past loans</h2><p class="lead">Enter an application. The rule counts its warning flags and shows how past loans like it turned out.</p>
+  <div class="grid"><section class="p s5"><h3>Application</h3><p class="sub">Try a small business loan with a lower income</p><div class="form">
+  ${inp('amount', 'Loan amount ($)', 'min="500" max="35000" step="500"')}
+  <label class="field">Length<select data-num="months">${[36, 60].map(v => `<option value="${v}" ${v === S.months ? 'selected' : ''}>${v} months</option>`).join('')}</select></label>
+  ${inp('rate', 'Interest rate (%)', 'min="5" max="25" step="0.1"')}${inp('income', 'Yearly income ($)', 'min="4000" max="6000000" step="1000"')}
+  <label class="field">Purpose<select data-sel="purpose">${DATA.purposes.map(p => `<option value="${p}" ${p === S.purpose ? 'selected' : ''}>${nice(p)}</option>`).join('')}</select></label>
+  ${inp('inquiries', 'Credit checks, last 6 months', 'min="0" max="30"')}${inp('records', 'Public records', 'min="0" max="10"')}${inp('util', 'Card limit used (%)', 'min="0" max="150"')}</div>
+  <p class="sub" style="margin:16px 0 0">Monthly payment <b style="color:var(--ink)">$${payment.toFixed(2)}</b>, ${pct(payment * 12 / S.income)} of income</p></section>
+  <section class="p s7" aria-live="polite"><div class="verdict ${n >= 3 ? 'no' : ''}">${n >= 3 ? 'Decline' : n === 2 ? 'Approve only if money costs under ' + pct(like.yearly) + ' a year' : 'Approve'}<p>${n} of 6 warning flags. The rule declines at 3.</p></div>
+  <div class="grid"><div class="s6">${FLAGS.map((f, j) => `<div class="light ${lit[j] ? 'on' : ''}"><i>${lit[j] ? '!' : ''}</i>${f[0]}</div>`).join('')}</div>
+  <div class="s6"><h3>Past loans like this</h3><p class="sub">${num(like.n)} loans, ${S.months} months, ${k === 3 ? '3 or more flags' : k === 1 ? '1 flag' : k + ' flags'}</p>${waffle(like.rate)}<div class="stats"><div><b>${pct(like.rate)}</b>defaulted (all loans ${pct(all.rate)})</div><div><b>${pct(like.yearly)}</b>a year (all loans ${pct(all.yearly)})</div></div></div></div></section></div>`;
+}
+
+// ---------- Method and checks ----------
+function method() {
+  const t = total(ALL), sql = DATA.sql, three = total(ALL.filter(i => year(i) === 2011 && countBits(flagBits[i]) >= 3)), s3 = sql.flags2011;
+  const rows = [['Loans', t.n, sql.loans], ['Dollars lent', t.lent, sql.lent], ['Defaults', t.bad, sql.defaults], ['Net return ($)', t.net, sql.net_return], ['2011 loans with 3+ flags', three.n, s3.loans], ['Net return of those ($)', three.net, s3.net_return]];
+  return `<h2>How the numbers were made</h2><p class="lead">Python cleaned the file, SQL produced the results in the repository, and this page recalculates them from the loans it carries.</p>
+  <div class="grid">${panel(7, 'This page against the SQL results', 'Both sides are worked out separately', table(['Check', 'This page', 'SQL', 'Match'], rows.map(([n, a, b]) => [n, num(a), num(b), Math.abs(a - b) <= 1 ? '✓ Yes' : '✕ No']), ''))}
+  ${panel(5, 'LendingClub\'s own policy check', 'It marked 2,749 loans as outside its credit policy. Issued 2007 to 2010.', table(['', 'Inside', 'Outside'], [['Loans', ...DATA.policy.map(p => num(p.loans))], ['Default rate', ...DATA.policy.map(p => p.default_rate.toFixed(1) + '%')], ['Net per $100 lent', ...DATA.policy.map(p => cents(p.return_per_100))]], '') + '<p class="sub" style="margin-top:12px">Those loans are left out of every other tab, so the rule here is an addition to that policy.</p>')}
+  ${panel(6, 'What the words mean', 'Used the same way on every tab', `<dl><dt>Default</dt><dd>The loan was charged off. LendingClub does this at about 150 days late.</dd><dt>Net return</dt><dd>Principal, interest, late fees and recoveries received, less collection fees and the amount lent.</dd><dt>Yearly return</dt><dd>Net return divided by dollars lent times the years they were out. It lets 36 and 60 month loans be compared. Unpaid balances on defaulted loans count for five more months.</dd><dt>Cost of money</dt><dd>A yearly charge on the same dollars, set by you in the lab. It starts at zero.</dd></dl>`)}
+  ${panel(6, 'What to keep in mind', 'Limits of this data', `<ul><li>The three-flag group is small: ${num(DATA.range.loans)} loans. Its return per $100 is ${cents(DATA.range.return_per_100)}, with a 95% range of ${cents(DATA.range.low)} to ${cents(DATA.range.high)}. It clearly did worse than the rest, but a true loss is likely, not certain.</li><li>All years were looked at once before the flags were chosen, so 2011 is a useful check but not a blind test.</li><li>Only approved loans are in the file. It cannot say how rejected applicants would have done.</li><li>These loans are from 2007 to 2011, around a recession, in the US. The method carries over better than the exact numbers.</li><li>Net return leaves out LendingClub's running costs and investor fees.</li></ul>`)}</div>`;
+}
+
+// ---------- charts ----------
+const draw = {};
+const svg = (el, w, h, label, body) => { el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${label}">${body}</svg>`; };
+function bridge(el, w, steps) {
+  let run = 0; const L = 150, max = steps[0][1] + steps[1][1], X = v => L + v / max * (w - L - 74);
+  svg(el, w, 156, 'From interest to net return', steps.map(([n, v], k) => { const last = k === 3, a = last ? 0 : run, b = last ? v : run + v; run = b; const lo = Math.max(0, Math.min(a, b)), hi = Math.max(a, b), y = k * 38 + 6;
+    return `<g ${tip(`${n}\n${signed(v)}`)}><text x="0" y="${y + 16}">${n}</text><rect x="${X(lo)}" y="${y}" width="${Math.max(2, X(hi) - X(lo))}" height="22" rx="3" fill="var(${v < 0 ? '--loss' : last ? '--main' : '--s4'})"/><text class="v" x="${X(hi) + 8}" y="${y + 16}">${last ? usd(v) : signed(v)}</text>${last ? '' : `<path d="M${X(b)} ${y + 22}v16" stroke="var(--axis)"/>`}</g>`; }).join(''));
+}
+function columns(el, w, data, fmt, color) {
+  const L = 46, H = 210, B = 26, max = Math.max(...data.map(d => d.v)) * 1.08 || 1, Y = v => H - B - v / max * (H - B - 8), bw = (w - L) / data.length, step = Math.ceil(64 / bw);
+  svg(el, w, H, 'Column chart', ticks(0, max, 4).map(v => `<path d="M${L} ${Y(v)}H${w}" stroke="var(--line)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('') +
+    data.map((d, k) => { const x = L + k * bw, c = Math.min(24, bw - 2), y = Y(d.v); return `<g ${tip(d.tip)}><rect x="${x}" y="0" width="${bw}" height="${H - B}" fill="transparent"/><path d="M${x + (bw - c) / 2} ${H - B}V${y + 3}q0 -3 3 -3h${c - 6}q3 0 3 3V${H - B}z" fill="${d.c || color}"/>${k % step ? '' : `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${d.x}</text>`}</g>`; }).join(''));
+}
+function dots(el, w, gs, all, isRate, picked) {
+  const L = Math.min(160, w * .38), R = 54, rh = 34, H = gs.length * rh + 28, ends = gs.flatMap(g => isRate ? wilson(g.t.bad, g.t.n) : [g.t.yearly]), lo = Math.min(0, ...ends), hi = Math.max(...ends) * 1.05, X = v => L + (v - lo) / (hi - lo) * (w - L - R), avg = isRate ? all.rate : all.yearly;
+  svg(el, w, H, 'Groups compared', ticks(lo, hi, 5).map(v => `<path d="M${X(v)} 0V${H - 24}" stroke="var(--line)"/><text x="${X(v)}" y="${H - 6}" text-anchor="middle">${pct(v, 0)}</text>`).join('') +
+    gs.map((g, k) => { const y = k * rh, v = isRate ? g.t.rate : g.t.yearly, [a, b] = wilson(g.t.bad, g.t.n); return `<g class="row" role="button" aria-pressed="${g.k === picked}" data-pick="${g.k}" ${tip(`${g.name}\n${pct(v)} ${isRate ? 'defaulted' : 'a year'}${isRate ? `\n95% range ${pct(a)} to ${pct(b)}` : ''}\n${num(g.t.n)} loans`)}><rect class="hit" x="0" y="${y}" width="${w}" height="${rh}" rx="4" fill="transparent"/><text x="6" y="${y + 21}">${g.name}</text>${isRate ? `<path d="M${X(a)} ${y + 17}H${X(b)}" stroke="var(--axis)" stroke-width="4" stroke-linecap="round"/>` : `<path d="M${X(0)} ${y + 17}H${X(v)}" stroke="var(--axis)" stroke-width="2"/>`}<circle cx="${X(v)}" cy="${y + 17}" r="6" fill="var(${isRate ? '--loss' : '--main'})" stroke="var(--panel)" stroke-width="2"/><text class="v" x="${w - 4}" y="${y + 21}" text-anchor="end">${pct(v)}</text></g>`; }).join('') +
+    `<path d="M${X(avg)} 0V${H - 24}" stroke="var(--soft-ink)" stroke-width="1.5" stroke-dasharray="6 4" pointer-events="none"/>`);
+  el.insertAdjacentHTML('beforeend', `<p class="sub" style="margin:4px 0 0">Dashed line: all loans, ${pct(avg)}</p>`);
+}
+function trade(el, w, gs, all, picked) {
+  const L = 42, H = 250, B = 38, xs = gs.map(g => g.t.rate), ys = gs.map(g => g.t.yearly), xm = Math.max(...xs) * 1.12, y0 = Math.min(0, ...ys), ym = Math.max(...ys) * 1.15, X = v => L + v / xm * (w - L - 10), Y = v => H - B - (v - y0) / (ym - y0) * (H - B - 10), big = Math.max(...gs.map(g => g.t.n)), p = gs.find(g => g.k === picked), right = X(p.t.rate) > w * .6;
+  svg(el, w, H, 'Default rate against yearly return', ticks(y0, ym, 4).map(v => `<path d="M${L} ${Y(v)}H${w}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v, 0)}</text>`).join('') + ticks(0, xm, 4).map(v => `<text x="${X(v)}" y="${H - 21}" text-anchor="middle">${pct(v, 0)}</text>`).join('') + `<text x="${(L + w) / 2}" y="${H - 3}" text-anchor="middle">Default rate</text>` +
+    [...gs].sort((a, b) => b.t.n - a.t.n).map(g => `<circle data-pick="${g.k}" class="row" ${tip(`${g.name}\n${pct(g.t.rate)} defaulted\n${pct(g.t.yearly)} a year\n${num(g.t.n)} loans`)} cx="${X(g.t.rate)}" cy="${Y(g.t.yearly)}" r="${5 + 11 * Math.sqrt(g.t.n / big)}" fill="var(${g.k === picked ? '--loss' : '--main'})" fill-opacity="${g.k === picked ? 1 : .6}" stroke="var(--panel)" stroke-width="2"/>`).join('') +
+    `<text class="v" pointer-events="none" x="${X(p.t.rate) + (right ? -1 : 1) * (9 + 11 * Math.sqrt(p.t.n / big))}" y="${Y(p.t.yearly) + 4}" text-anchor="${right ? 'end' : 'start'}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${p.name}</text>`);
+}
+function curve(el, w, lines) {
+  const L = 42, R = 14, H = 250, B = 38, X = m => L + m / 60 * (w - L - R), Y = v => H - B - v * (H - B - 10), C = {'36 month loans': '--main', '60 month loans': '--alt'};
+  svg(el, w, H, 'When defaulters stopped paying', [0, .25, .5, .75, 1].map(v => `<path d="M${L} ${Y(v)}H${w - R}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v, 0)}</text>`).join('') + [0, 12, 24, 36, 48, 60].map(m => `<text x="${X(m)}" y="${H - 21}" text-anchor="middle">${m}</text>`).join('') + `<text x="${(L + w) / 2}" y="${H - 3}" text-anchor="middle">Months since the loan started</text>` +
+    lines.map(l => `<path d="M${l.v.map((v, m) => X(m) + ' ' + Y(v)).join('L')}" fill="none" stroke="var(${C[l.name]})" stroke-width="2" stroke-linejoin="round"/>`).join('') + `<path id="cross" d="" stroke="var(--soft-ink)"/>`);
+  el.insertAdjacentHTML('beforeend', `<div class="key">${lines.map(l => `<span><i style="background:var(${C[l.name]})"></i>${l.name}</span>`).join('')}</div>`);
+  const s = el.querySelector('svg');
+  s.onpointermove = e => { const m = Math.max(0, Math.min(60, Math.round((e.clientX - s.getBoundingClientRect().left - L) / (w - L - R) * 60))); s.querySelector('#cross').setAttribute('d', `M${X(m)} 10V${H - B}`); showTip(`By month ${m}\n` + lines.map(l => `${pct(l.v[m])} of ${l.name}`).join('\n'), e.clientX, e.clientY); };
+  s.onpointerleave = () => { s.querySelector('#cross').setAttribute('d', ''); hideTip(); };
+}
+function rules(el, w, mine) {
+  const pts = [...PRESETS.map(([n, p]) => ({n, e: effect(S.years, p)})), {n: 'Your rule', e: effect(S.years, mine), me: true}], L = 62, H = 290, B = 38, ys = pts.map(p => p.e.change), y0 = Math.min(0, ...ys), y1 = Math.max(0, ...ys), pad = (y1 - y0) * .12 || 1, lo = y0 - pad, hi = y1 + pad, x0 = Math.min(.5, ...pts.map(p => p.e.share)) - .03, X = v => L + (v - x0) / (1.02 - x0) * (w - L - 12), Y = v => H - B - (v - lo) / (hi - lo) * (H - B - 8);
+  const same = pts.findIndex(p => !p.me && Math.abs(p.e.share - pts[5].e.share) < 1e-9 && Math.abs(p.e.change - pts[5].e.change) < 1);
+  svg(el, w, H, 'Approval rate against change in net return', ticks(lo, hi, 5).map(v => `<path d="M${L} ${Y(v)}H${w}" stroke="var(${v === 0 ? '--soft-ink' : '--line'})"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${usd(v)}</text>`).join('') + ticks(x0, 1, 5).map(v => `<text x="${X(v)}" y="${H - 21}" text-anchor="middle">${pct(v, 0)}</text>`).join('') + `<text x="${(L + w) / 2}" y="${H - 3}" text-anchor="middle">Share of loans approved</text>` +
+    pts.map((p, k) => { const x = X(p.e.share), y = Y(p.e.change), end = x > w * .6; return `<g ${tip(`${p.me ? 'Your rule' : 'Decline ' + p.n}\n${pct(p.e.share)} approved\n${pct(p.e.yes.rate)} default\n${signed(p.e.change)}`)}>${p.me ? `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--loss)" stroke-width="3"/>` : `<circle cx="${x}" cy="${y}" r="6" fill="var(--main)" stroke="var(--panel)" stroke-width="2"/>`}${p.me && same >= 0 ? '' : `<text class="v" x="${x + (end ? -16 : 16)}" y="${y + (p.n === '3+ flags' ? 20 : 4)}" text-anchor="${end ? 'end' : 'start'}">${p.n}</text>`}</g>`; }).join(''));
+  el.insertAdjacentHTML('beforeend', '<div class="key"><span><i style="background:var(--main)"></i>Ready-made rules</span><span><i style="border:2px solid var(--loss)"></i>Your rule</span></div>');
+}
+
+// ---------- page ----------
+function showTip(t, x, y) { const e = $('#tip'); e.textContent = t; e.style.opacity = 1; e.style.left = Math.max(8, Math.min(innerWidth - e.offsetWidth - 8, x + 14)) + 'px'; e.style.top = (y + e.offsetHeight + 24 > innerHeight ? y - e.offsetHeight - 12 : y + 16) + 'px'; }
+const hideTip = () => { $('#tip').style.opacity = 0; };
+const redraw = () => document.querySelectorAll('[data-chart]').forEach(el => { el.innerHTML = ''; draw[el.dataset.chart](el, el.clientWidth); });
+function render() {
+  // Rebuilding the page drops focus, so note which control had it and give it back.
+  const a = document.activeElement, key = a && ['data-set', 'data-v', 'data-tab', 'data-num', 'data-sel', 'data-bit', 'data-preset', 'data-pick', 'data-top'].filter(k => a.hasAttribute(k)).map(k => `[${k}="${a.getAttribute(k)}"]`).join('');
+  hideTip();
+  const ids = scope(), filtered = !['Check a borrower', 'Method and checks'].includes(S.tab);
+  $('#nav').innerHTML = Object.keys(TABS).map(t => `<button role="tab" data-tab="${t}" aria-selected="${t === S.tab}">${t}</button>`).join('');
+  $('#top').hidden = !filtered; $('#top').style.display = filtered ? '' : 'none';
+  $('#top').innerHTML = `<div class="field">Loans issued${seg('years', [['all', 'All years'], ['built', '2007 to 2010'], ['tested', '2011']])}</div><div class="field">Loan length${seg('term', [['all', 'Both'], ['36', '36 months'], ['60', '60 months']])}</div><div class="count">${num(ids.length)} loans in view</div>`;
+  $('#main').innerHTML = TABS[S.tab](ids); redraw();
+  if (key) $(key)?.focus({preventScroll: true});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-pick]'); if (!b) return; const d = b.dataset;
+  if (d.tab) { S.tab = d.tab; scrollTo(0, 0); }
+  else if (d.go) { S.tab = d.go; if (d.dim) { S.dim = d.dim; S.pick = -1; } scrollTo(0, 0); }
+  else if (d.set) { S[d.set] = d.v; if (d.set === 'dim') S.pick = -1; }
+  else if (d.preset) Object.assign(S, PRESETS[d.preset][1]);
+  else if (d.pick) S.pick = +d.pick;
+  else if (b.id === 'reset') S = {...START, tab: S.tab};
+  else if (b.id === 'theme') { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; b.textContent = dark ? 'Light mode' : 'Dark mode'; }
+  else return;
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'tables') { document.body.classList.toggle('tables', t.checked); return; }
+  if (d.bit) S.on ^= 1 << d.bit;
+  else if (d.num) S[d.num] = !t.min ? +t.value : Math.min(+t.max, Math.max(+t.min, +t.value || 0));
+  else if (d.sel) S[d.sel] = t.value;
+  else return;
+  render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'cost') $('#costv').textContent = e.target.value + '% a year'; });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.pick) { e.preventDefault(); S.pick = +e.target.dataset.pick; render(); } });
+document.addEventListener('pointermove', e => { const t = e.target.closest?.('[data-tip]'); if (t) showTip(t.dataset.tip, e.clientX, e.clientY); else if (!e.target.closest?.('[data-chart=curve]')) hideTip(); });
+document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t && t.matches(':focus-visible')) { const r = t.getBoundingClientRect(); showTip(t.dataset.tip, r.left + r.width / 2, r.top + r.height / 2); } });
+document.addEventListener('focusout', hideTip);
+let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(redraw, 120); });
+render();
+</script>
+</body>
+</html>

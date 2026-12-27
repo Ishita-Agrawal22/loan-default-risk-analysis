@@ -1,0 +1,15 @@
+purpose,loans,default_rate,return_per_100,risk_rank
+small_business,1831,26.16,2.68,1
+renewable_energy,103,18.45,7.17,2
+educational,325,17.23,4.95,3
+other,4001,15.92,9.49,4
+moving,583,15.78,9.06,5
+house,382,15.45,11.46,6
+medical,695,15.25,8.26,7
+debt_consolidation,18676,14.95,12.21,8
+vacation,381,13.91,9.3,9
+home_improvement,2985,11.76,12.78,10
+credit_card,5137,10.67,13.47,11
+car,1551,10.32,12.02,12
+major_purchase,2188,10.15,10.83,13
+wedding,948,10.13,12.36,14
