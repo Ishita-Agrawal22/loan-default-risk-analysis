@@ -6,7 +6,7 @@ This is a personal project, done with Python, SQL and an interactive HTML dashbo
 
 ![Summary tab](docs/summary.png)
 
-**Open the dashboard:** download [dashboard.html](dashboard.html) and open it in a browser. It works offline.
+**[Open the live dashboard](https://ishita-agrawal22.github.io/loan-default-risk-analysis/dashboard.html)**. The file, [dashboard.html](dashboard.html), also works offline.
 
 ## What I found
 
