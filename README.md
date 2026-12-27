@@ -34,6 +34,21 @@ The flags are: small business purpose, 3 or more credit checks in six months, pa
 
 ![Approval rule lab](docs/lab.png)
 
+## Can a model rank borrowers better?
+
+I trained two scikit-learn models on loans issued 2007 to 2010 and tested them on 21,721 loans from 2011. They use only what the borrower brings: income, debt, loan size and term, purpose, home, credit checks, public records and card use. Interest rate and grade are left out, because LendingClub sets those from its own risk score.
+
+| Ranked by | ROC AUC (0.5 = guessing, 1 = perfect) | Default rate in the riskiest 10% |
+|---|---|---|
+| Logistic regression | 0.689 | 33.1% |
+| Random forest | 0.688 | 33.5% |
+| LendingClub grade | 0.661 | 28.1% |
+
+- **The models rank risk a little better than LendingClub's own grade.** The riskiest tenth holds 22% of all defaults, against 19% when ranked by grade.
+- **I would use the logistic regression.** The random forest is no better, and the regression shows its reasons. Small business loans have about twice the odds of default, other things equal ([all odds ratios](results/model_odds.csv)).
+- **Accuracy is the wrong measure here.** Both models score 84.8%, and so does approving everyone, because 84.8% of the 2011 loans were repaid.
+- **The model should set prices, not declines.** Its riskiest tenth still earned the lender $3.0M, because those borrowers paid higher interest.
+
 ## The dashboard
 
 | Tab | What you can do |
@@ -59,8 +74,9 @@ The flags are: small business purpose, 3 or more credit checks in six months, pa
 pip install -r requirements.txt
 python clean.py             # downloads the raw file, writes data/loans_clean.csv
 python analyse.py           # runs analysis.sql, writes results/*.csv
+python model.py             # trains and tests the default models, writes results/model_*.csv
 python build_dashboard.py   # writes dashboard.html
-python -m unittest          # tests the cleaning and return calculations
+python -m unittest          # tests the cleaning, return and model calculations
 ```
 
 The cleaned file is included, so you can skip `clean.py`. SQLite comes with Python, so there is no database to set up.

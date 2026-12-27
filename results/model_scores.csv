@@ -1,0 +1,5 @@
+model,roc_auc,default_rate_riskiest_10pct,share_of_defaults_caught,net_return_riskiest_10pct,accuracy_at_50pct
+Logistic regression,0.689,33.149,21.838,3023267.691,84.766
+Random forest,0.688,33.517,22.081,2979818.417,84.821
+LendingClub grade (benchmark),0.661,28.131,18.532,6793160.525,
+Approve everyone,0.5,,,,84.821
